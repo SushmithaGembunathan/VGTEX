@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Edit, Trash2, Upload, Loader2 } from "lucide-react";
-import type { Product } from "@shared/schema";
+import type { Product, InsertProduct } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -174,7 +174,7 @@ export default function AdminPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const productData = {
+    const productData: InsertProduct = {
       name: formData.name,
       price: formData.price,
       category: formData.category,
