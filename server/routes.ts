@@ -1,9 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import Stripe from "stripe";
 import { storage } from "./storage";
 import { insertProductSchema, insertCartItemSchema, insertOrderSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2024-11-20.acacia",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware (from Replit Auth blueprint)
@@ -190,6 +198,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(orders);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch orders" });
+    }
+  });
+
+  // Stripe payment route (from Stripe blueprint) - calculate amount server-side
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const sessionId = req.session.id;
+      const cartItems = await storage.getCartItems(sessionId);
+
+      if (cartItems.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      const subtotal = cartItems.reduce((sum, item) => {
+        return sum + (parseFloat(item.product.price) * item.quantity);
+      }, 0);
+
+      const shipping = subtotal >= 5000 ? 0 : 200;
+      const tax = Math.round(subtotal * 0.18); // 18% GST
+      const total = subtotal + shipping + tax;
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(total * 100), // Convert to paise (cents)
+        currency: "inr", // Indian Rupees
+        metadata: {
+          sessionId,
+          subtotal: subtotal.toString(),
+          shipping: shipping.toString(),
+          tax: tax.toString(),
+        },
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
     }
   });
 

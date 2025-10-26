@@ -1,39 +1,100 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import CartItem, { type CartItemData } from "@/components/CartItem";
+import CartItem from "@/components/CartItem";
 import OrderSummary from "@/components/OrderSummary";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { ShoppingBag, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
-//todo: remove mock functionality
-import silkImage from "@assets/generated_images/Silk_saree_detail_shot_e6aa34bb.png";
-import cottonImage from "@assets/generated_images/Cotton_saree_product_photo_6e7ba4eb.png";
+interface CartItemWithProduct {
+  id: string;
+  productId: string;
+  quantity: number;
+  product: {
+    id: string;
+    name: string;
+    price: string;
+    images: string[];
+    stock: number;
+  };
+}
 
 export default function CartPage() {
-  //todo: remove mock functionality
-  const [cartItems, setCartItems] = useState<CartItemData[]>([
-    { id: "1", name: "Peacock Blue Silk Saree with Golden Zari", price: 8999, image: silkImage, quantity: 1 },
-    { id: "2", name: "Pink Cotton Saree with Floral Print", price: 3499, image: cottonImage, quantity: 2 },
-  ]);
+  const { toast } = useToast();
+
+  const { data: cartItems = [], isLoading } = useQuery<CartItemWithProduct[]>({
+    queryKey: ["/api/cart"],
+  });
+
+  const updateQuantityMutation = useMutation({
+    mutationFn: async ({ cartItemId, quantity }: { cartItemId: string; quantity: number }) => {
+      return await apiRequest("PATCH", `/api/cart/${cartItemId}`, { quantity });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update quantity",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const removeItemMutation = useMutation({
+    mutationFn: async (cartItemId: string) => {
+      return await apiRequest("DELETE", `/api/cart/${cartItemId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Success",
+        description: "Item removed from cart",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove item",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleUpdateQuantity = (id: string, quantity: number) => {
-    setCartItems(prev => 
-      prev.map(item => item.id === id ? { ...item, quantity } : item)
-    );
+    updateQuantityMutation.mutate({ cartItemId: id, quantity });
   };
 
   const handleRemove = (id: string) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
+    removeItemMutation.mutate(id);
   };
 
   const handleCheckout = () => {
-    console.log('Proceed to checkout');
+    window.location.href = '/checkout';
   };
 
-  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartItemsFormatted = cartItems.map(item => ({
+    id: item.id,
+    name: item.product.name,
+    price: parseFloat(item.product.price),
+    image: item.product.images[0] || "https://via.placeholder.com/400",
+    quantity: item.quantity,
+  }));
+
+  const subtotal = cartItemsFormatted.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -57,16 +118,14 @@ export default function CartPage() {
             <p className="text-muted-foreground mb-6">
               Add some beautiful sarees to get started
             </p>
-            <Link href="/catalog/all">
-              <a data-testid="link-continue-shopping">
-                <Button size="lg">Continue Shopping</Button>
-              </a>
+            <Link href="/catalog/all" data-testid="link-continue-shopping">
+              <Button size="lg">Continue Shopping</Button>
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-4">
-              {cartItems.map((item) => (
+              {cartItemsFormatted.map((item) => (
                 <CartItem
                   key={item.id}
                   item={item}

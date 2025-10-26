@@ -19,41 +19,31 @@ export default function Hero() {
           Discover our exquisite collection of handcrafted sarees that celebrate tradition and grace
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link href="/catalog/all">
-            <a data-testid="link-shop-now">
-              <Button size="lg" variant="default" className="text-lg">
-                Shop Now
-              </Button>
-            </a>
+          <Link href="/catalog/all" data-testid="link-shop-now">
+            <Button size="lg" variant="default" className="text-lg">
+              Shop Now
+            </Button>
           </Link>
-          <Link href="/catalog/designer">
-            <a data-testid="link-designer-collection">
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="text-lg backdrop-blur-sm bg-white/10 text-white border-white/30 hover:bg-white/20"
-              >
-                Designer Collection
-              </Button>
-            </a>
+          <Link href="/catalog/designer" data-testid="link-designer-collection">
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="text-lg backdrop-blur-sm bg-white/10 text-white border-white/30 hover:bg-white/20"
+            >
+              Designer Collection
+            </Button>
           </Link>
         </div>
         
         <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <Link href="/catalog/silk">
-            <a data-testid="link-hero-silk">
-              <Badge categoryName="Silk Sarees" />
-            </a>
+          <Link href="/catalog/silk" data-testid="link-hero-silk">
+            <Badge categoryName="Silk Sarees" />
           </Link>
-          <Link href="/catalog/cotton">
-            <a data-testid="link-hero-cotton">
-              <Badge categoryName="Cotton Sarees" />
-            </a>
+          <Link href="/catalog/cotton" data-testid="link-hero-cotton">
+            <Badge categoryName="Cotton Sarees" />
           </Link>
-          <Link href="/catalog/handloom">
-            <a data-testid="link-hero-handloom">
-              <Badge categoryName="Handloom Sarees" />
-            </a>
+          <Link href="/catalog/handloom" data-testid="link-hero-handloom">
+            <Badge categoryName="Handloom Sarees" />
           </Link>
         </div>
       </div>

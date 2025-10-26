@@ -27,10 +27,8 @@ export default function Header({ cartItemCount = 0, onMenuClick }: HeaderProps) 
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <Link href="/">
-              <a className="flex items-center" data-testid="link-home">
-                <h1 className="font-serif text-2xl font-bold text-primary">VGTEX</h1>
-              </a>
+            <Link href="/" className="flex items-center" data-testid="link-home">
+              <h1 className="font-serif text-2xl font-bold text-primary">VGTEX</h1>
             </Link>
           </div>
 
@@ -52,51 +50,39 @@ export default function Header({ cartItemCount = 0, onMenuClick }: HeaderProps) 
             <Button variant="ghost" size="icon" data-testid="button-account">
               <User className="h-5 w-5" />
             </Button>
-            <Link href="/cart">
-              <a data-testid="link-cart">
-                <Button variant="ghost" size="icon" className="relative">
-                  <ShoppingCart className="h-5 w-5" />
-                  {cartItemCount > 0 && (
-                    <Badge
-                      variant="destructive"
-                      className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] rounded-full px-1 text-xs"
-                      data-testid="badge-cart-count"
-                    >
-                      {cartItemCount}
-                    </Badge>
-                  )}
-                </Button>
-              </a>
+            <Link href="/cart" data-testid="link-cart">
+              <Button variant="ghost" size="icon" className="relative">
+                <ShoppingCart className="h-5 w-5" />
+                {cartItemCount > 0 && (
+                  <Badge
+                    variant="destructive"
+                    className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] rounded-full px-1 text-xs"
+                    data-testid="badge-cart-count"
+                  >
+                    {cartItemCount}
+                  </Badge>
+                )}
+              </Button>
             </Link>
           </div>
         </div>
 
         <div className="flex h-12 items-center gap-6 overflow-x-auto">
           <nav className="flex items-center gap-6">
-            <Link href="/catalog/all">
-              <a className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-all-sarees">
-                All Sarees
-              </a>
+            <Link href="/catalog/all" className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-all-sarees">
+              All Sarees
             </Link>
-            <Link href="/catalog/silk">
-              <a className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-silk">
-                Silk
-              </a>
+            <Link href="/catalog/silk" className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-silk">
+              Silk
             </Link>
-            <Link href="/catalog/cotton">
-              <a className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-cotton">
-                Cotton
-              </a>
+            <Link href="/catalog/cotton" className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-cotton">
+              Cotton
             </Link>
-            <Link href="/catalog/designer">
-              <a className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-designer">
-                Designer
-              </a>
+            <Link href="/catalog/designer" className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-designer">
+              Designer
             </Link>
-            <Link href="/catalog/handloom">
-              <a className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-handloom">
-                Handloom
-              </a>
+            <Link href="/catalog/handloom" className="text-sm font-medium hover-elevate px-2 py-1 rounded-md" data-testid="link-handloom">
+              Handloom
             </Link>
           </nav>
         </div>

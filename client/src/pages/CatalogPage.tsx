@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FilterSidebar from "@/components/FilterSidebar";
@@ -5,49 +6,60 @@ import ProductGrid from "@/components/ProductGrid";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { SlidersHorizontal, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
-
-//todo: remove mock functionality
-import silkImage from "@assets/generated_images/Silk_saree_detail_shot_e6aa34bb.png";
-import cottonImage from "@assets/generated_images/Cotton_saree_product_photo_6e7ba4eb.png";
-import designerImage from "@assets/generated_images/Designer_saree_on_mannequin_1b87c901.png";
-import handloomImage from "@assets/generated_images/Handloom_saree_product_shot_46cb88c5.png";
-import banarsiImage from "@assets/generated_images/Banarasi_silk_saree_997c7f82.png";
+import type { Product } from "@shared/schema";
 
 export default function CatalogPage() {
   const [, params] = useRoute("/catalog/:category");
-  const [cartCount, setCartCount] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState("featured");
 
   const category = params?.category || 'all';
 
-  //todo: remove mock functionality
-  const allProducts = [
-    { id: "1", name: "Peacock Blue Silk Saree with Golden Zari", price: 8999, image: silkImage, stock: 3, category: "Silk Sarees" },
-    { id: "2", name: "Pink Cotton Saree with Floral Print", price: 3499, image: cottonImage, stock: 12, category: "Cotton Sarees" },
-    { id: "3", name: "Emerald Designer Saree with Sequins", price: 15999, image: designerImage, stock: 0, category: "Designer Sarees" },
-    { id: "4", name: "Coral Handloom Saree", price: 4999, image: handloomImage, stock: 8, category: "Handloom Sarees" },
-    { id: "5", name: "Royal Purple Banarasi Silk", price: 12999, image: banarsiImage, stock: 5, category: "Silk Sarees" },
-    { id: "6", name: "Traditional Gold Zari Silk", price: 9999, image: silkImage, stock: 6, category: "Silk Sarees" },
-    { id: "7", name: "Pastel Cotton Daily Wear", price: 2999, image: cottonImage, stock: 15, category: "Cotton Sarees" },
-    { id: "8", name: "Bridal Collection Designer", price: 25999, image: designerImage, stock: 2, category: "Designer Sarees" },
-    { id: "9", name: "Handwoven Linen Blend", price: 5499, image: handloomImage, stock: 10, category: "Handloom Sarees" },
-    { id: "10", name: "Luxury Silk with Embroidery", price: 18999, image: banarsiImage, stock: 4, category: "Silk Sarees" },
-  ];
+  const { data: allProducts = [], isLoading, isError } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const products = category === 'all' 
+    ? allProducts 
+    : allProducts.filter(p => p.category.toLowerCase() === category.toLowerCase());
+
+  const { data: cartItems = [] } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+  });
+
+  const sortedProducts = useMemo(() => {
+    const productsList = products.map(p => ({
+      id: p.id,
+      name: p.name,
+      price: parseFloat(p.price),
+      image: p.images[0] || "https://via.placeholder.com/400",
+      stock: p.stock,
+      category: p.category,
+    }));
+
+    switch (sortBy) {
+      case "price-low":
+        return [...productsList].sort((a, b) => a.price - b.price);
+      case "price-high":
+        return [...productsList].sort((a, b) => b.price - a.price);
+      case "newest":
+        return [...productsList].reverse();
+      default:
+        return productsList;
+    }
+  }, [products, sortBy]);
 
   const categoryTitle = category === 'all' ? 'All Sarees' : `${category.charAt(0).toUpperCase() + category.slice(1)} Sarees`;
 
   const handleAddToCart = (productId: string) => {
-    setCartCount(prev => prev + 1);
     console.log('Added to cart:', productId);
   };
 
   const handleSortChange = (value: string) => {
     setSortBy(value);
-    console.log('Sort by:', value);
   };
 
   return (
@@ -56,7 +68,7 @@ export default function CatalogPage() {
         <ThemeToggle />
       </div>
       
-      <Header cartItemCount={cartCount} />
+      <Header cartItemCount={cartItems.length} />
 
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="mb-8">
@@ -64,7 +76,7 @@ export default function CatalogPage() {
             {categoryTitle}
           </h1>
           <p className="text-muted-foreground" data-testid="text-product-count">
-            {allProducts.length} products
+            {sortedProducts.length} products
           </p>
         </div>
 
@@ -101,7 +113,21 @@ export default function CatalogPage() {
           </aside>
 
           <div className="flex-1">
-            <ProductGrid products={allProducts} onAddToCart={handleAddToCart} />
+            {isLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : isError ? (
+              <div className="text-center py-12 text-destructive">
+                Failed to load products. Please try again later.
+              </div>
+            ) : sortedProducts.length > 0 ? (
+              <ProductGrid products={sortedProducts} onAddToCart={handleAddToCart} />
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">
+                No products found in this category
+              </div>
+            )}
           </div>
         </div>
       </main>
