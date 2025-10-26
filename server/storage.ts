@@ -1,6 +1,6 @@
 import { 
   type User, 
-  type InsertUser,
+  type UpsertUser,
   type Product,
   type InsertProduct,
   type CartItem,
@@ -11,10 +11,9 @@ import {
 import { randomUUID } from "crypto";
 
 export interface IStorage {
-  // User methods
+  // User methods (adapted from Replit Auth blueprint)
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
 
   // Product methods
   getAllProducts(): Promise<Product[]>;
@@ -103,22 +102,36 @@ export class MemStorage implements IStorage {
     });
   }
 
-  // User methods
+  // User methods (adapted from Replit Auth blueprint)
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existing = this.users.get(userData.id!);
+    
+    if (existing) {
+      const updated: User = {
+        ...existing,
+        ...userData,
+        id: userData.id!,
+        updatedAt: new Date(),
+      };
+      this.users.set(updated.id, updated);
+      return updated;
+    }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const newUser: User = {
+      id: userData.id || randomUUID(),
+      email: userData.email || null,
+      firstName: userData.firstName || null,
+      lastName: userData.lastName || null,
+      profileImageUrl: userData.profileImageUrl || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(newUser.id, newUser);
+    return newUser;
   }
 
   // Product methods
