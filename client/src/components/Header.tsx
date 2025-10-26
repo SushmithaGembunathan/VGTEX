@@ -29,7 +29,7 @@ export default function Header({ cartItemCount = 0, onMenuClick }: HeaderProps) 
             </Button>
             <Link href="/">
               <a className="flex items-center" data-testid="link-home">
-                <h1 className="font-serif text-2xl font-bold text-primary">SareeVilla</h1>
+                <h1 className="font-serif text-2xl font-bold text-primary">VGTEX</h1>
               </a>
             </Link>
           </div>

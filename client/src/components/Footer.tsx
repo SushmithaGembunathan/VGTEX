@@ -119,7 +119,7 @@ export default function Footer() {
 
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t">
           <p className="text-sm text-muted-foreground">
-            © 2025 SareeVilla. All rights reserved.
+            © 2025 VGTEX. All rights reserved.
           </p>
           <div className="flex gap-4">
             <Button variant="ghost" size="icon" data-testid="button-facebook">
